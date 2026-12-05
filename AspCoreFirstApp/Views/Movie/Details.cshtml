@@ -1,0 +1,87 @@
+@model AspCoreFirstApp.ViewModels.MovieCustomerViewModel
+
+<div class="card mx-auto mt-4" style="max-width: 36rem;">
+    <div class="card-body">
+        <h2 class="card-title">@Model.Movie.Name</h2>
+        <p>Identifiant du film : @Model.Movie.Id</p>
+
+        @if (TempData["RentalError"] is string error)
+        {
+            <div class="alert alert-danger">@error</div>
+        }
+
+        @if (Model.Movie.IsAvailable)
+        {
+            <form asp-action="Rent" method="post">
+                <input type="hidden" name="movieId" value="@Model.Movie.Id" />
+
+                <label for="customerId" class="form-label">Client</label>
+                <select id="customerId" name="customerId" class="form-select" required>
+                    <option value="">Choisir un client</option>
+                    @foreach (var customer in Model.Customers)
+                    {
+                        <option value="@customer.Id">@customer.Name</option>
+                    }
+                </select>
+
+                <button type="submit" class="btn btn-primary mt-3">Louer</button>
+            </form>
+        }
+        else
+        {
+            <p>Ce film est indisponible.</p>
+        }
+        <section class="mt-4">
+            <h3 class="h5">Avis des clients</h3>
+
+            @if (Model.AverageRating is double average)
+            {
+                <p>Note moyenne : <strong>@(average.ToString("0.0")) / 5</strong></p>
+
+                <ul class="list-group">
+                    @foreach (var review in Model.Reviews)
+                    {
+                        <li class="list-group-item">
+                            <strong>@review.Rating / 5</strong>
+                            @if (!string.IsNullOrWhiteSpace(review.Comment))
+                            {
+                                <p class="mb-0">@review.Comment</p>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p>Aucun avis pour ce film.</p>
+            }
+
+            @if (TempData["ReviewError"] is string reviewError)
+            {
+                <div class="alert alert-danger">@reviewError</div>
+            }
+
+            <form asp-action="AddReview" method="post" class="mt-3">
+                <input type="hidden" name="movieId" value="@Model.Movie.Id" />
+
+                <div class="mb-3">
+                    <label for="rating" class="form-label">Note sur 5</label>
+                    <select id="rating" name="rating" class="form-select" required>
+                        <option value="">Choisir une note</option>
+                        @for (int note = 1; note <= 5; note++)
+                        {
+                            <option value="@note">@note</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="comment" class="form-label">Commentaire (facultatif)</label>
+                    <textarea id="comment" name="comment" class="form-control" rows="3"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Donner un avis</button>
+            </form>
+        </section>
+    </div>
+</div>
